@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Che hit è?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+/* VOICE  occasion: a cheeky party quiz for one student of Italian
+   IDEA   a turntable on a velvet stage: every round is a mystery 45 with a blank label, the sleeve tells the song in Italian
+   PICTURE a 3D vinyl spinning under the tonearm; the label turns into the answer, confetti on a hit, a scratch on a miss
+   COLOUR velvet crimson ground, brushed-aluminium deck, black vinyl, gold label and accents, white sleeve
+   TYPE   Unbounded (display, Cyrillic) + Onest (text, Cyrillic)
+   LAYOUT laptop: sticky deck left beside the sleeve card; under 820px the deck becomes a band above the card */
+:root{color-scheme:dark;--vel:#7c0b2c;--vel2:#a5133d;--vel3:#3d0414;--base:#4a0618;--gold:#f7b733;--paper:#fffdfa;--ink:#22101a;--ink2:#6c4b58;--line:#ecdbe1;--rose:#f8dce4;--rose2:#8c1235;--on:#fff4f6;--on2:#f6c6d2}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:radial-gradient(130% 90% at 25% -10%,var(--vel2) 0%,var(--vel) 42%,var(--vel3) 100%) fixed var(--vel);color:var(--on);font:16px/1.55 Onest,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-top:clamp(16px,2.6vw,30px);padding-bottom:14px;display:grid;gap:14px}
+.row1{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:800 clamp(32px,4.6vw,50px)/1.05 Unbounded,Onest,sans-serif;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+.ttl p{margin:6px 0 0;color:var(--on2);max-width:46ch}
+.tools{display:flex;gap:10px;align-items:center}
+.seg{display:inline-flex;padding:3px;border-radius:999px;border:1.5px solid rgba(255,255,255,.38)}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:#fff;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.icon{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.38);background:none;color:#fff;display:grid;place-items:center}
+.icon[aria-pressed=false] .on,.icon[aria-pressed=true] .off{display:none}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.38);background:none;color:#fff;font-weight:600;font-size:15px}
+.cats button span{font-size:13px;opacity:.7}
+.cats button:hover{border-color:#fff}
+.cats button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.board{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,2.4vw,28px);padding-top:6px;padding-bottom:28px}
+.deck{position:sticky;top:14px;align-self:start;aspect-ratio:1/1.04;border-radius:26px;overflow:hidden;background:repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,.025) 1px 3px),linear-gradient(160deg,#f4f3f0 0%,#d8d5d0 48%,#b3ada6 100%);box-shadow:inset 0 1px 0 #fff,0 10px 0 -1px var(--base)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:18px;bottom:14px;margin:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#5f5852}
+.led{width:9px;height:9px;border-radius:50%;background:#9b938b;box-shadow:inset 0 1px 1px rgba(0,0,0,.3)}
+.deck.play .led{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.vinyl{display:none}
+.nogl .vinyl{display:grid;place-items:center;position:absolute;left:50%;top:50%;height:84%;max-width:84%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-radial-gradient(circle,#121212 0 2px,#1d1d1d 2px 4px);box-shadow:0 0 0 6px #2b2b2b}
+.lab{width:45%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 38%,#ffe39a,var(--gold));display:grid;place-items:center;text-align:center;padding:6%;color:var(--ink);font:800 clamp(9px,1.5vw,16px)/1.05 Unbounded,sans-serif;overflow:hidden;overflow-wrap:anywhere}
+.nogl.play .vinyl{animation:spin 1.3s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.sleeve{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(18px,2.6vw,30px);box-shadow:0 10px 0 -1px var(--base);outline:none}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;color:var(--ink2)}
+.hud b{color:var(--ink)}
+.tag{padding:3px 10px;border-radius:999px;background:var(--rose);color:var(--rose2);font-size:13px;font-weight:700}
+.pts{margin-left:auto;font:800 20px/1 Unbounded,sans-serif;color:var(--ink);white-space:nowrap}
+.pts small{font:600 14px Onest,sans-serif;color:var(--ink2);margin-left:5px}
+.dots{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}
+.dots li{width:12px;height:12px;border-radius:50%;border:2px solid #dcc9cf}
+.dots .cur{border-color:var(--ink);background:var(--ink)}
+.dots .ok{border-color:var(--gold);background:var(--gold)}
+.dots .no{border-color:#e7aabb;background:#e7aabb}
+.k{margin:22px 0 6px;font-size:14px;font-weight:700;color:var(--vel2)}
+.top0{margin-top:0}
+.story{margin:0;font-size:clamp(18px,1.7vw,21px);line-height:1.5;font-weight:500;text-wrap:pretty}
+.hints{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.hint{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px dashed #d5b3bf;background:#fff;font-size:15px;font-weight:600}
+.hint i{font-style:normal;color:var(--vel2);margin-left:6px;font-weight:700}
+.hint:hover:not(:disabled){border-style:solid;border-color:var(--vel2)}
+.hint:disabled{cursor:default;border-style:solid;border-color:var(--line);background:#fbf3f5;color:var(--ink2)}
+.worth{margin-left:auto;font-size:15px;color:var(--ink2);white-space:nowrap}
+.worth b{font:800 17px Unbounded,sans-serif;color:var(--ink)}
+.hout{display:grid;gap:10px;margin-top:12px}
+.hout:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 12px;border-radius:999px;background:var(--rose);color:var(--rose2);font-weight:600}
+.tt{margin:0;font-size:17px}
+.q{margin:24px 0 10px;font:700 18px/1.2 Unbounded,sans-serif}
+.sub{margin:0;color:var(--ink2)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;text-align:left;min-height:66px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.ch .n{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 13px Unbounded,sans-serif}
+.ch b{font-size:17px;line-height:1.25}
+.ch small{font-size:14px;color:var(--ink2);line-height:1.3}
+.ch:hover:not(:disabled){border-color:var(--vel2);background:#fff8fa}
+.ch:disabled{cursor:default}
+.ch.ok{background:var(--gold);border-color:var(--gold)}
+.ch.ok small{color:var(--ink)}
+.ch.no{background:var(--rose);border-color:#eab0c0}
+.ch.no b{text-decoration:line-through}
+.ch.dim{opacity:.5}
+.keys{margin:10px 0 0;font-size:14px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid #d9c3cb}
+.btn:hover{filter:brightness(1.07)}
+.btn kbd{font:600 12px Onest,sans-serif;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.res{margin-top:22px;padding-top:20px;border-top:1.5px dashed var(--line);display:grid;gap:16px}
+.vrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.verdict{margin:0;font:800 24px/1.1 Unbounded,sans-serif}
+.verdict.good{color:var(--vel2)}
+.verdict.bad{color:var(--ink2)}
+.ans .t{display:block;font:800 clamp(24px,2.6vw,30px)/1.1 Unbounded,sans-serif;letter-spacing:-.01em}
+.ans .a{display:block;margin-top:5px;color:var(--ink2)}
+.ti{margin:0;font-size:17px}
+.fact{margin:0;padding:12px 16px;border-radius:14px;background:#fff4d9}
+.fact b{display:block;color:#8a5600;font-size:14px}
+.k2{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--vel2)}
+.voc{display:flex;flex-wrap:wrap;gap:8px}
+.voc span{padding:5px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:15px}
+.voc i{font-style:normal;color:var(--ink2)}
+details{border-radius:12px;background:#f9f2f4;padding:0 14px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details p{margin:0 0 12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink2);font-size:15px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.links a:hover{border-color:var(--vel2)}
+.big{margin:4px 0 0;font:800 clamp(64px,10vw,96px)/1 Unbounded,sans-serif;color:var(--vel2);letter-spacing:-.03em}
+.big span{font-size:.4em;color:var(--ink2);letter-spacing:0}
+.rate{margin:12px 0 0;font-size:20px;font-weight:600}
+.best{margin:6px 0 0;color:var(--ink2)}
+.list{list-style:none;margin:20px 0;padding:0}
+.list li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.list .m{font-weight:800}
+.list .ok .m{color:#b57d00}
+.list .no .m{color:#c2385f}
+.list small{color:var(--ink2)}
+.list em{font-style:normal;font-weight:700;white-space:nowrap}
+.foot{padding-bottom:30px;color:var(--on2);font-size:14px}
+.foot p{margin:0;max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (hover:none){.keys{display:none}}
+@media (max-width:820px){.board{grid-template-columns:minmax(0,1fr)}.deck{position:relative;top:auto;aspect-ratio:auto;height:clamp(150px,32vw,250px);border-radius:20px}.cap{left:14px;bottom:10px}}
+@media (max-width:560px){.choices{grid-template-columns:minmax(0,1fr)}.ch{min-height:56px}.tools{width:100%;justify-content:space-between}.seg button{padding:0 12px;font-size:14px}.verdict{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.nogl.play .vinyl{animation:none}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="row1">
+    <div class="ttl">
+      <h1>Che hit è?</h1>
+      <p>Leggi la canzone raccontata in italiano e indovina la hit russa.</p>
+    </div>
+    <div class="tools">
+      <div class="seg" id="mode" role="group" aria-label="Modalità di risposta">
+        <button type="button" data-m="scelta" aria-pressed="true">Scelta multipla</button>
+        <button type="button" data-m="voce" aria-pressed="false">A voce</button>
+      </div>
+      <button type="button" class="icon" id="snd" aria-pressed="true" aria-label="Suoni">
+        <svg class="on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg class="off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cats" id="cats" role="group" aria-label="Categoria">
+    <button type="button" data-c="mix" aria-pressed="true">Tutte<span></span></button>
+    <button type="button" data-c="classici" aria-pressed="false">Classici<span></span></button>
+    <button type="button" data-c="novanta" aria-pressed="false">Anni 90 e 2000<span></span></button>
+    <button type="button" data-c="kirkorov" aria-pressed="false">Kirkorov<span></span></button>
+    <button type="button" data-c="pop" aria-pressed="false">Pop e rap<span></span></button>
+    <button type="button" data-c="nuovi" aria-pressed="false">Hit 2025–26<span></span></button>
+  </div>
+</header>
+<main class="board wrap">
+  <section class="deck" id="deck" aria-label="Giradischi">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="vinyl" aria-hidden="true"><div class="lab" id="vlab">?</div></div>
+    <p class="cap"><span class="led"></span>45 giri</p>
+  </section>
+  <section class="sleeve" id="sleeve" tabindex="-1" aria-label="Domanda"><p class="sub">Caricamento del gioco…</p></section>
+</main>
+<footer class="foot wrap">
+  <p>Le canzoni sono raccontate con parole nostre: non sono i testi originali. Dopo ogni risposta trovi i link per ascoltarle.</p>
+</footer>
+<p class="sr" id="live" aria-live="polite"></p>
+<script src="three.min.js"></script>
+<script>
+{
+/* ---------- Le canzoni: testo raccontato (non i testi originali) ---------- */
+const SONGS = [
+{id:"arlekino",cat:"classici",ru:"Арлекино",by:"Алла Пугачёва",y:"1975",
+ it:"Un pagliaccio con un costume a rombi colorati fa ridere tutti, ogni sera, sul palco. Il pubblico applaude, ma lui sotto la maschera è triste e solo. La canzone è famosa anche per una lunga risata: ah-ah-ah!",
+ keys:["pagliaccio","maschera","risata"],ti:"Arlecchino",
+ fact:"Arlecchino è una maschera italiana della commedia dell’arte, nata a Bergamo. La canzone invece è bulgara, di Emil Dimitrov: con questa canzone Pugačëva ha vinto il festival «Orfeo d’oro» in Bulgaria nel 1975.",
+ tr:"Клоун в костюме из разноцветных ромбов каждый вечер смешит всех на сцене. Публика аплодирует, а он под маской грустит и одинок. Песня знаменита ещё и долгим смехом: а-ха-ха!",
+ voc:[["il pagliaccio","клоун"],["la maschera","маска"],["la risata","смех, хохот"],["a rombi","в ромбик"]]},
+{id:"koni",cat:"classici",ru:"Три белых коня",by:"Лариса Долина",y:"1982",
+ it:"Tre cavalli bianchi corrono veloci sulla neve e portano via una ragazza, lontano lontano. Ma chi sono questi cavalli? Sono i tre mesi dell’inverno! È la canzone di un film di Capodanno che in Russia passa in TV ogni anno.",
+ keys:["cavalli","neve","dicembre"],ti:"Tre cavalli bianchi",
+ fact:"Viene dal film «Чародеи» (1982). Curiosità: nei titoli del film il nome di Larisa Dolina non c’è, anche se la voce è la sua!",
+ tr:"Три белых коня быстро мчатся по снегу и уносят девушку далеко-далеко. Но кто эти кони? Это три зимних месяца! Это песня из новогоднего фильма, который в России каждый год показывают по телевизору.",
+ voc:[["il cavallo","конь, лошадь"],["la neve","снег"],["portare via","уносить, увозить"],["Capodanno","Новый год"]]},
+{id:"rozy",cat:"classici",ru:"Миллион алых роз",by:"Алла Пугачёва",y:"1982",
+ it:"Un pittore povero si innamora di un’attrice. Vende la sua casetta e i suoi quadri, e con quei soldi compra fiori, fiori, fiori: riempie di rose rosse tutta la piazza sotto la finestra di lei. Lei parte presto, ma lui non dimenticherà mai quel giorno.",
+ keys:["pittore","attrice","fiori rossi"],ti:"Un milione di rose scarlatte",
+ fact:"La musica è del compositore lettone Raimonds Pauls. Il testo di Andrej Voznesenskij si ispira a una leggenda sul pittore georgiano Niko Pirosmani.",
+ tr:"Бедный художник влюбляется в актрису. Он продаёт свой домик и картины и на эти деньги покупает цветы, цветы, цветы: заполняет красными розами всю площадь под её окном. Вскоре она уезжает, но он никогда не забудет тот день.",
+ voc:[["il pittore","художник"],["l’attrice","актриса"],["vendere","продавать"],["scarlatto","алый"]]},
+{id:"aisberg",cat:"classici",ru:"Айсберг",by:"Алла Пугачёва",y:"1984",
+ it:"Una donna innamorata e un uomo freddissimo. Lei gli dà tutto il suo calore, lui resta immobile e silenzioso. Lei lo paragona a una cosa enorme che galleggia nell’oceano: si vede solo la punta, tutto il resto è nascosto sott’acqua.",
+ keys:["ghiaccio","oceano","freddo"],ti:"Iceberg",
+ fact:"In italiano si dice proprio «iceberg» e si pronuncia «àisberg». Nel 1984 la canzone era al festival televisivo «Песня года».",
+ tr:"Влюблённая женщина и очень холодный мужчина. Она отдаёт ему всё своё тепло, а он остаётся неподвижным и молчаливым. Она сравнивает его с огромной штукой, которая плывёт по океану: видна только верхушка, а всё остальное спрятано под водой.",
+ voc:[["il ghiaccio","лёд"],["galleggiare","держаться на воде"],["la punta","верхушка"],["il calore","тепло"]]},
+{id:"belye",cat:"classici",ru:"Белые розы",by:"Ласковый май",y:"1988",
+ it:"Fiori bianchi e delicati in pieno inverno, tra la neve e il gelo: nessuno li protegge dal freddo. Li cantava un ragazzino di tredici anni, e in tutta l’URSS le ragazze impazzivano per lui.",
+ keys:["fiori","inverno","gelo"],ti:"Rose bianche",
+ fact:"L’autore, Sergej Kuznecov, ha spiegato che le rose sono un simbolo: le persone che vengono «buttate via» quando non servono più. Il cantante, Jurij Šatunov, aveva solo 13 anni.",
+ tr:"Белые нежные цветы посреди зимы, среди снега и мороза: никто не защищает их от холода. Их пел тринадцатилетний мальчик, и по всему СССР девчонки сходили по нему с ума.",
+ voc:[["delicato","нежный, хрупкий"],["il gelo","мороз"],["proteggere","защищать"],["impazzire per","сходить с ума по"]]},
+{id:"pogoda",cat:"novanta",ru:"Погода в доме",by:"Лариса Долина",y:"1997",
+ it:"Fuori può piovere o nevicare, può cambiare tutto il mondo. Ma per la cantante la cosa più importante è un’altra: che dentro casa ci sia il sole, cioè amore e pace in famiglia. Il resto conta poco.",
+ keys:["casa","tempo","famiglia"],ti:"Il tempo in casa",
+ fact:"In italiano «tempo» vuol dire sia «время» che «погода»! L’album con questa canzone è stato la cassetta più venduta in Russia nel 1997.",
+ tr:"На улице может идти дождь или снег, может измениться весь мир. Но для певицы главное другое: чтобы дома было солнечно, то есть в семье были любовь и мир. Остальное не так уж важно.",
+ voc:[["il tempo","погода; время"],["piovere","идти (о дожде)"],["la pace","мир, покой"],["contare poco","мало значить"]]},
+{id:"kroshka",cat:"novanta",ru:"Крошка моя",by:"Руки Вверх!",y:"1998",
+ it:"Un ragazzo pensa alla sua ragazza che è lontana: gli manca tantissimo e glielo dice in modo semplice, senza paroloni. Il ritornello si canta in coro da più di 25 anni: in discoteca, alle feste e perfino ai matrimoni!",
+ keys:["mi manchi","lontano","discoteca"],ti:"Briciola mia",
+ fact:"«Крошка» letteralmente vuol dire «briciola», ma in russo è anche un modo tenero per dire «piccolina».",
+ tr:"Парень думает о своей девушке, которая далеко: он очень по ней скучает и говорит ей об этом просто, без громких слов. Припев поют хором уже больше 25 лет: на дискотеках, вечеринках и даже на свадьбах!",
+ voc:[["mi manchi","я по тебе скучаю"],["la briciola","крошка"],["il ritornello","припев"],["il matrimonio","свадьба"]]},
+{id:"arrivederci",cat:"novanta",ru:"Ариведерчи",by:"Земфира",y:"1999",
+ it:"Una giovane rocker di Ufa, con la chitarra in mano, canta una canzone malinconica e un po’ misteriosa. La sorpresa è il titolo: è una parola italiana che usi ogni giorno quando saluti qualcuno!",
+ keys:["rock","saluto","addio"],ti:"Arrivederci",
+ fact:"In russo il titolo si scrive con una sola «р», in italiano con due R: arrivederci! La canzone è nel primo album di Zemfira, del 1999.",
+ tr:"Молодая рокерша из Уфы с гитарой в руках поёт грустную и немного загадочную песню. Сюрприз — в названии: это итальянское слово, которое ты говоришь каждый день, когда с кем-то прощаешься!",
+ voc:[["salutare","здороваться; прощаться"],["malinconico","грустный"],["misterioso","загадочный"],["l’addio","прощание"]]},
+{id:"dogonyat",cat:"novanta",ru:"Нас не догонят",by:"t.A.T.u.",y:"2001",
+ it:"Due ragazze scappano da tutto: dalla città, dalle regole, dagli adulti che non le capiscono. Corrono via insieme nella notte e sono sicure di una cosa: nessuno riuscirà a fermarle.",
+ keys:["scappare","insieme","notte"],ti:"Non ci prenderanno",
+ fact:"Esiste anche la versione inglese, «Not Gonna Get Us». Le t.A.T.u. sono uno dei gruppi russi più famosi nel mondo: nel 2003 sono arrivate terze all’Eurovision.",
+ tr:"Две девушки убегают от всего: от города, от правил, от взрослых, которые их не понимают. Они вместе убегают в ночь и уверены в одном: никто не сможет их остановить.",
+ voc:[["scappare","убегать"],["la regola","правило"],["fermare","останавливать"],["prendere","поймать, догнать"]]},
+{id:"provans",cat:"novanta",ru:"Прованс",by:"Ёлка",y:"2010",
+ it:"Una ragazza sogna di partire per una regione del sud della Francia, famosa per i campi di lavanda. Ma non è solo una canzone sulle vacanze: secondo la cantante parla di libertà interiore.",
+ keys:["Francia","viaggio","libertà"],ti:"Provenza",
+ fact:"È rimasta 7 settimane al primo posto nelle radio, e la rivista Time Out l’ha messa tra le «100 canzoni che hanno cambiato la nostra vita».",
+ tr:"Девушка мечтает уехать в регион на юге Франции, знаменитый лавандовыми полями. Но это не просто песня об отпуске: по словам певицы, она о внутренней свободе.",
+ voc:[["sognare","мечтать"],["la lavanda","лаванда"],["la libertà","свобода"],["interiore","внутренний"]]},
+{id:"americanboy",cat:"novanta",ru:"American Boy",by:"Комбинация",y:"1990",
+ it:"Una ragazza russa è stanca della sua vita: Mosca le sembra grigia e noiosa. Sogna un principe straniero che arrivi da lontano, dall’altra parte dell’oceano, e la porti via con sé. Era il sogno di tante ragazze negli anni in cui l’URSS stava per finire.",
+ keys:["principe","oceano","partire"],ti:"Ragazzo americano",
+ fact:"Il gruppo «Комбинация» è nato a Saratov nel 1988; una delle cantanti era Alëna Apina, che poi è diventata una star da solista. Il titolo è in inglese, ma la canzone è in russo.",
+ tr:"Русская девушка устала от своей жизни: Москва кажется ей серой и скучной. Она мечтает об иностранном принце, который приедет издалека, с другой стороны океана, и увезёт её с собой. Об этом мечтали многие девушки в те годы, когда СССР подходил к концу.",
+ voc:[["stanco","уставший"],["grigio","серый"],["il principe","принц"],["straniero","иностранный"]]},
+{id:"strana",cat:"novanta",ru:"Маленькая страна",by:"Наташа Королёва",y:"1995",
+ it:"Lontano, oltre le montagne e i boschi, c’è un paese piccolo piccolo, come nelle favole: lì tutti sono buoni e la vita è piena d’amore. La cantante vorrebbe tanto andarci, ma nessuno sa dirle come arrivarci.",
+ keys:["paese","favola","lontano"],ti:"Un piccolo paese",
+ fact:"La canzone è di Igor Nikolaev, che ha scritto tanti successi per Nataša Koroljova. Curiosità: il vero cognome della cantante è Poryvaj; «Королёва» è un nome d’arte che ricorda la parola «королева», cioè «regina».",
+ tr:"Далеко, за горами и лесами, есть крошечная страна, как в сказке: там все добрые, а жизнь полна любви. Певица очень хотела бы туда попасть, но никто не знает, как её найти.",
+ voc:[["il paese","страна; деревня"],["la favola","сказка"],["il bosco","лес"],["il nome d’arte","псевдоним"]]},
+{id:"tambov",cat:"novanta",ru:"Мальчик хочет в Тамбов",by:"Мурат Насыров",y:"1997",
+ it:"Un ragazzo ha un solo desiderio: partire per una città di provincia nella Russia centrale, a sud-est di Mosca. Il ritmo però non è russo per niente: è allegro, caldo, brasiliano! Negli anni ’90 si ballava a ogni festa.",
+ keys:["città di provincia","viaggio","Brasile"],ti:"Il ragazzo vuole andare a Tambov",
+ fact:"È la versione russa di «Tic, Tic Tac» del gruppo brasiliano Carrapicho, un tormentone dell’estate 1996 in Europa. Con questa canzone Murat Nasyrov ha vinto il «Grammofono d’oro» nel 1997.",
+ tr:"У парня одно желание: уехать в провинциальный город в центре России, к юго-востоку от Москвы. Но ритм совсем не русский: весёлый, жаркий, бразильский! В 90-е под неё танцевали на каждой вечеринке.",
+ voc:[["il desiderio","желание"],["la provincia","провинция"],["il tormentone","хит, который звучит отовсюду"],["vincere un premio","получить премию"]]},
+{id:"veter",cat:"novanta",ru:"Ветер с моря дул",by:"Натали",y:"1997",
+ it:"Sulla riva del mare soffia un vento forte, e sembra portare solo guai. Infatti proprio in quei giorni finisce l’amore di una ragazza: il suo ragazzo se ne va e lei resta sola con il suo dolore.",
+ keys:["mare","vento","addio"],ti:"Il vento soffiava dal mare",
+ fact:"Natali l’ha resa famosa nel 1997, ma la canzone è molto più vecchia: si cantava già negli anni ’70, e per anni si è discusso su chi fosse il vero autore.",
+ tr:"На берегу моря дует сильный ветер, и кажется, что он несёт одни беды. И правда, именно в эти дни у девушки заканчивается любовь: её парень уходит, и она остаётся одна со своей болью.",
+ voc:[["la riva","берег"],["soffiare","дуть"],["i guai","беды, неприятности"],["l’autore","автор"]]},
+{id:"marmelad",cat:"novanta",ru:"Мой мармеладный",by:"Катя Лель",y:"2004",
+ it:"Una ragazza chiama il suo innamorato con un nomignolo dolcissimo, come una caramella di frutta, e ammette di aver sbagliato con lui. Il ritornello ha delle sillabe strane, senza significato, che tutti cantano a squarciagola.",
+ keys:["dolce","sbagliare","caramella"],ti:"Il mio dolce di gelatina",
+ fact:"Attenzione al falso amico: il «мармелад» non è la marmellata, sono le gelatine di frutta! Il produttore Maksim Fadeev all’inizio non voleva pubblicare la canzone, diceva che lo irritava. Nel 2023, quasi vent’anni dopo, è diventata virale su TikTok in tutto il mondo.",
+ tr:"Девушка называет своего любимого очень сладким прозвищем, как фруктовую конфету, и признаёт, что была неправа. В припеве есть странные слоги без всякого смысла, которые все поют во всё горло.",
+ voc:[["le gelatine di frutta","мармелад"],["la marmellata","варенье, джем"],["sbagliare","ошибаться"],["a squarciagola","во всё горло"]]},
+{id:"rajony",cat:"novanta",ru:"Районы-кварталы",by:"Звери",y:"2004",
+ it:"Un ragazzo ha deciso di cambiare vita e se ne va. Davanti a lui ci sono quartieri, palazzi, zone residenziali tutte uguali. Non vuole drammi né scenate: vuole andarsene con stile.",
+ keys:["quartieri","andarsene","città"],ti:"Quartieri e isolati",
+ fact:"Il nome del gruppo, «Звери», vuol dire «le bestie», «gli animali selvatici». «Районы-кварталы» è anche il titolo del loro secondo album, uscito nel 2004.",
+ tr:"Парень решил изменить жизнь и уходит. Перед ним районы, дома, одинаковые жилые кварталы. Он не хочет ни драм, ни сцен: он хочет уйти красиво.",
+ voc:[["il quartiere","район, квартал"],["il palazzo","многоэтажный дом; дворец"],["andarsene","уходить"],["con stile","красиво, со стилем"]]},
+{id:"glaza",cat:"novanta",ru:"Чёрные глаза",by:"Айдамир Мугу",y:"2005",
+ it:"Un ragazzo non riesce a dimenticare lo sguardo scuro e profondo di una ragazza: ci pensa giorno e notte e si sente morire d’amore. Ritmo da ballo e fisarmonica: nel 2005 questa canzone si sentiva ovunque.",
+ keys:["sguardo","ricordare","fisarmonica"],ti:"Occhi neri",
+ fact:"Aidamir Mugu è di Maikop, in Adighezia, e l’ha registrata a soli 15 anni. Non confonderla con la romanza antica «Очи чёрные», che in Italia è famosa come «Oci ciornie» (c’è anche un film con Marcello Mastroianni).",
+ tr:"Парень не может забыть тёмный и глубокий взгляд девушки: он думает о нём днём и ночью и чувствует, что умирает от любви. Танцевальный ритм и баян: в 2005 году эта песня звучала везде.",
+ voc:[["lo sguardo","взгляд"],["profondo","глубокий"],["la fisarmonica","баян, аккордеон"],["morire d’amore","умирать от любви"]]},
+{id:"znaesh",cat:"novanta",ru:"Знаешь ли ты",by:"МакSим",y:"2006",
+ it:"Una ragazza parla al suo amore e gli fa una domanda importante: ha capito davvero quanto lei lo ama? Per lui ha fatto di tutto, anche camminare di notte per strade lunghissime. Oggi la cantano perfino i tifosi di calcio allo stadio!",
+ keys:["domanda","notte","stadio"],ti:"Lo sai?",
+ fact:"MakSim l’ha scritta da sola quando aveva 16 anni e andava ancora a scuola. Dal 2020 è l’inno non ufficiale dei tifosi dello Spartak Mosca.",
+ tr:"Девушка обращается к любимому и задаёт ему важный вопрос: понял ли он по-настоящему, как сильно она его любит? Ради него она сделала всё — даже шла ночью по бесконечным дорогам. Сегодня её поют даже футбольные болельщики на стадионе!",
+ voc:[["la domanda","вопрос"],["capire","понимать"],["il tifoso","болельщик"],["l’inno","гимн"]]},
+{id:"zaika",cat:"kirkorov",ru:"Зайка моя",by:"Филипп Киркоров",y:"1995",
+ it:"Lui e lei si chiamano con tanti nomignoli teneri, a cominciare da un piccolo animale con le orecchie lunghe. Poi la lista continua con coppie sempre più buffe: c’è perfino la banja, la sauna russa! Una dichiarazione d’amore ridicola e dolcissima.",
+ keys:["coniglietto","nomignoli","sauna"],ti:"Coniglietta mia",
+ fact:"Kirkorov dice di essere stato «il primo rapper della Russia» proprio con questa canzone, perché alcune parti sono quasi parlate. E qualche riga la canta anche Alla Pugačëva, con un finto accento francese!",
+ tr:"Он и она называют друг друга кучей ласковых прозвищ, начиная с маленького зверька с длинными ушами. Потом список продолжается всё более смешными парами: там есть даже баня! Нелепое и очень нежное признание в любви.",
+ voc:[["il coniglietto","зайчик"],["il nomignolo","ласковое прозвище"],["buffo","смешной, забавный"],["la dichiarazione d’amore","признание в любви"]]},
+{id:"zhestokaya",cat:"kirkorov",ru:"Жестокая любовь",by:"Филипп Киркоров",y:"2002",
+ it:"Una canzone piena di passione e di dolore. Il titolo mette insieme la parola più bella del mondo e un aggettivo terribile: un sentimento che ti rende felice e, nello stesso tempo, ti fa soffrire.",
+ keys:["amore","dolore","soffrire"],ti:"Amore crudele",
+ fact:"«Жестокий» in italiano si dice «crudele». La canzone è uscita come singolo alla fine del 2002.",
+ tr:"Песня, полная страсти и боли. Название соединяет самое прекрасное слово на свете и страшное прилагательное: чувство, которое делает тебя счастливым и одновременно заставляет страдать.",
+ voc:[["crudele","жестокий"],["il dolore","боль"],["soffrire","страдать"],["nello stesso tempo","одновременно"]]},
+{id:"sinii",cat:"kirkorov",ru:"Цвет настроения синий",by:"Филипп Киркоров",y:"2018",
+ it:"Una festa piena di luci: musica alta, un cocktail nel bicchiere, gente in costume da bagno. Il cantante descrive il suo umore con un colore, lo stesso del mare profondo. E lo ripete, lo ripete, lo ripete…",
+ keys:["umore","colore","festa"],ti:"Il colore dell’umore è blu",
+ fact:"Nello slang russo «синий» vuol dire anche «ubriaco»! Il video era così stravagante che qualcuno ha lanciato una petizione per togliere a Kirkorov il titolo di Artista del popolo.",
+ tr:"Вечеринка, полная огней: громкая музыка, коктейль в бокале, люди в купальниках. Певец описывает своё настроение цветом — тем же, что у глубокого моря. И повторяет это снова, и снова, и снова…",
+ voc:[["l’umore","настроение"],["blu / azzurro","синий / голубой"],["il costume da bagno","купальник"],["ubriaco","пьяный"]]},
+{id:"luiza",cat:"kirkorov",ru:"Луиза",by:"Филипп Киркоров",y:"2026",
+ it:"Il re del pop russo canta una canzone d’amore che ha come titolo un nome di donna. Il video è stato girato in Turchia, in Cappadocia, tra le mongolfiere. Nel 2026 è stata una delle canzoni più trasmesse dalle radio russe.",
+ keys:["nome di donna","mongolfiera","Cappadocia"],ti:"Luisa",
+ fact:"Kirkorov canta da più di quarant’anni: ha cominciato nel 1985, e nel 2025 ha festeggiato 40 anni di carriera.",
+ tr:"Король российской поп-музыки поёт песню о любви, название которой — женское имя. Клип снимали в Турции, в Каппадокии, среди воздушных шаров. В 2026 году она была одной из самых популярных песен на российском радио.",
+ voc:[["la mongolfiera","воздушный шар"],["girare un video","снимать клип"],["trasmettere","крутить (по радио)"],["la carriera","карьера"]]},
+{id:"mamalyuba",cat:"pop",ru:"Мама Люба",by:"Serebro",y:"2011",
+ it:"Tre ragazze, un ritmo da discoteca impossibile da dimenticare e, nel titolo, un nome di donna con davanti una parola di famiglia. Nel 2011 la ballavano tutti, e la versione in inglese ha avuto successo perfino in Italia.",
+ keys:["tre ragazze","mamma","discoteca"],ti:"Mamma Ljuba",
+ fact:"La versione inglese, «Mama Lover», nel 2012 è diventata disco di platino in Italia. E nel 2011 le Serebro hanno aperto il concerto di Britney Spears a Mosca.",
+ tr:"Три девушки, незабываемый дискотечный ритм и в названии — женское имя, а перед ним «семейное» слово. В 2011 году под неё танцевали все, а английская версия была успешной даже в Италии.",
+ voc:[["il ritmo","ритм"],["ballare","танцевать"],["il disco di platino","платиновый диск"],["dimenticare","забывать"]]},
+{id:"samaya",cat:"pop",ru:"Самая самая",by:"Егор Крид",y:"2014",
+ it:"Un ragazzo canta alla sua ragazza che è la migliore di tutte: la più bella, la più dolce, la più… tutto! Il titolo ripete due volte la stessa parola, come per dire «la più più».",
+ keys:["la migliore","la più bella","unica"],ti:"La più più",
+ fact:"È la canzone che nel 2014 ha reso famoso Egor Kreed. In russo «самая» serve a fare il superlativo, come «la più» in italiano.",
+ tr:"Парень поёт своей девушке, что она лучше всех: самая красивая, самая нежная, самая… всё! В названии одно и то же слово повторяется дважды, как будто «самая-пресамая».",
+ voc:[["la migliore","лучшая"],["dolce","нежный; сладкий"],["ripetere","повторять"],["il superlativo","превосходная степень"]]},
+{id:"eksponat",cat:"pop",ru:"Экспонат",by:"Ленинград",y:"2016",
+ it:"Una ragazza si prepara per andare a una mostra: scarpe di lusso con la suola rossa e pantaloni strettissimi. Alla mostra ci sono quadri e sculture, ma l’opera d’arte più guardata sarà lei!",
+ keys:["mostra","scarpe","opera d’arte"],ti:"L’oggetto in mostra",
+ fact:"Il video ha portato nel russo di tutti i giorni la parola «лабутены», cioè le scarpe Louboutin. Attenzione: nel ritornello ci sono parolacce!",
+ tr:"Девушка собирается на выставку: роскошные туфли с красной подошвой и обтягивающие штаны. На выставке картины и скульптуры, но самым разглядываемым произведением искусства будет она!",
+ voc:[["la mostra","выставка"],["la suola","подошва"],["stretto","узкий, обтягивающий"],["la parolaccia","ругательство"]]},
+{id:"igotlove",cat:"pop",ru:"I Got Love",by:"Miyagi & Эндшпиль feat. Рем Дигга",y:"2016",
+ it:"Due rapper di Vladikavkaz cantano due ossessioni: la persona amata e la pista da ballo. Il ritmo ha un sapore brasiliano e il titolo è in inglese, ma il testo è quasi tutto in russo.",
+ keys:["pista da ballo","ritmo brasiliano","ossessione"],ti:"Ho l’amore",
+ fact:"Nel dicembre 2024 è diventato il primo video russo a superare un miliardo di visualizzazioni su YouTube!",
+ tr:"Два рэпера из Владикавказа поют о двух навязчивых страстях: о любимом человеке и о танцполе. Ритм с бразильским привкусом, название на английском, но текст почти весь на русском.",
+ voc:[["la pista da ballo","танцпол"],["l’ossessione","одержимость"],["il sapore","вкус, привкус"],["il miliardo","миллиард"]]},
+{id:"sansara",cat:"pop",ru:"Сансара",by:"Баста",y:"2017",
+ it:"Un rapper riflette sulla vita e sulla morte, ma con speranza: tutto gira come una ruota, e la vita continua anche dopo di noi. Il titolo è una parola antica che viene dall’India.",
+ keys:["ruota","vita","speranza"],ti:"Samsara",
+ fact:"Nella canzone ci sono richiami a «Knockin’ on Heaven’s Door» di Bob Dylan. Il video ha superato i 120 milioni di visualizzazioni.",
+ tr:"Рэпер размышляет о жизни и смерти, но с надеждой: всё вращается, как колесо, и жизнь продолжается и после нас. Название — древнее слово, пришедшее из Индии.",
+ voc:[["la ruota","колесо"],["la morte","смерть"],["la speranza","надежда"],["continuare","продолжаться"]]},
+{id:"vino",cat:"pop",ru:"Розовое вино",by:"Элджей & Feduk",y:"2017",
+ it:"Due rapper, una festa che non finisce mai e nei bicchieri un vino di un colore speciale: né rosso né bianco. Il ritornello è leggero e un po’ pigro, e nel 2017 lo cantava tutta la Russia.",
+ keys:["vino","festa","colore"],ti:"Vino rosato",
+ fact:"In italiano si dice «vino rosato» oppure «rosé». Ma per una maglietta diciamo «rosa»: «розовая футболка» è «maglietta rosa».",
+ tr:"Два рэпера, вечеринка, которая никогда не кончается, и в бокалах вино особого цвета: ни красное, ни белое. Припев лёгкий и немного ленивый, и в 2017 году его пела вся Россия.",
+ voc:[["il bicchiere","бокал, стакан"],["né… né…","ни… ни…"],["pigro","ленивый"],["rosato","розовый (о вине)"]]},
+{id:"krossy",cat:"pop",ru:"Мокрые кроссы",by:"Тима Белорусских",y:"2018",
+ it:"Un ragazzo innamorato, la pioggia e le sue scarpe da ginnastica completamente bagnate. Una canzone semplice e malinconica che è diventata virale tra i giovani.",
+ keys:["pioggia","scarpe","bagnato"],ti:"Sneakers bagnate",
+ fact:"«Кроссы» è slang per «кроссовки»: in italiano «scarpe da ginnastica» o «sneakers». Tima Belorusskich è un cantante bielorusso.",
+ tr:"Влюблённый парень, дождь и его насквозь мокрые кроссовки. Простая и грустная песня, которая стала вирусной среди молодёжи.",
+ voc:[["bagnato","мокрый"],["la pioggia","дождь"],["le scarpe da ginnastica","кроссовки"],["virale","вирусный"]]},
+{id:"lyubimka",cat:"pop",ru:"Любимка",by:"NILETTO",y:"2019",
+ it:"Un ragazzo con una voce altissima canta per la ragazza che ama più di tutte. Il titolo è una parola affettuosa dello slang giovanile: non la trovi nel dizionario!",
+ keys:["amata","voce alta","preferita"],ti:"La mia preferita",
+ fact:"Con questa canzone NILETTO è diventato famosissimo: nel 2019 e nel 2020 si sentiva ovunque, da TikTok alle radio.",
+ tr:"Парень с очень высоким голосом поёт для девушки, которую любит больше всех. Название — ласковое словечко из молодёжного сленга: в словаре его не найдёшь!",
+ voc:[["altissimo","очень высокий"],["affettuoso","ласковый"],["il dizionario","словарь"],["preferito","любимый"]]},
+{id:"krash",cat:"pop",ru:"Краш",by:"Клава Кока & NILETTO",y:"2020",
+ it:"Lei pensa a lui tutto il giorno, lui pensa a lei tutto il giorno: si piacciono tantissimo. Nel video corrono in moto e in mezzo a un campo. Il titolo è una parola inglese entrata nello slang dei ragazzi russi.",
+ keys:["innamorati","moto","inglese"],ti:"Una cotta",
+ fact:"«Краш» viene dall’inglese «crush». In italiano si dice «prendersi una cotta per qualcuno».",
+ tr:"Она думает о нём весь день, он думает о ней весь день: они очень нравятся друг другу. В клипе они гоняют на мотоцикле и бегают по полю. Название — английское слово, которое вошло в сленг российской молодёжи.",
+ voc:[["piacersi","нравиться друг другу"],["la moto","мотоцикл"],["il campo","поле"],["prendersi una cotta","влюбиться, «запасть»"]]},
+{id:"tusim",cat:"pop",ru:"Дико тусим",by:"Даня Милохин & Николай Басков",y:"2020",
+ it:"Un giovane tiktoker e un famoso tenore della vecchia scuola fanno festa insieme, senza freni. Due generazioni diversissime e un solo ritornello da ballare.",
+ keys:["festa","TikTok","tenore"],ti:"Facciamo una festa pazzesca",
+ fact:"«Тусить» è slang: vuol dire «far festa, uscire con gli amici». Tra i giovani italiani si dice «fare serata».",
+ tr:"Молодой тиктокер и знаменитый тенор старой школы вместе отрываются без тормозов. Два совершенно разных поколения и один припев, под который надо танцевать.",
+ voc:[["fare festa","тусить, веселиться"],["senza freni","без тормозов"],["la generazione","поколение"],["il tenore","тенор"]]},
+{id:"venera",cat:"pop",ru:"Венера-Юпитер",by:"Ваня Дмитриенко",y:"2020",
+ it:"Una canzone d’amore piena di cielo e di pianeti. Nel titolo ce ne sono due: quello che porta il nome della dea dell’amore e il più grande del sistema solare.",
+ keys:["pianeti","cielo","amore"],ti:"Venere–Giove",
+ fact:"In italiano Юпитер si chiama «Giove»! La canzone è uscita l’ultimo giorno del 2020 ed è stata prima un successo di TikTok; nel 2025 Vanja Dmitrienko è diventato l’artista dell’anno su Yandex Music.",
+ tr:"Песня о любви, полная неба и планет. В названии их две: та, что носит имя богини любви, и самая большая в Солнечной системе.",
+ voc:[["il pianeta","планета"],["la dea","богиня"],["Venere","Венера"],["Giove","Юпитер"]]},
+{id:"tsaritsa",cat:"pop",ru:"Царица",by:"Anna Asti",y:"2023",
+ it:"Una donna forte, bella e di successo è stata delusa dall’amore. Ha smesso di credere al grande amore, ma ha scoperto in sé coraggio e un carattere di ferro. La canzone prende il nome da un titolo nobiliare tutto russo.",
+ keys:["donna forte","delusione","regina"],ti:"La zarina",
+ fact:"All’inizio doveva essere un duetto, con il ritornello cantato da un uomo. In italiano «царь» è «zar» e «царица» è «zarina».",
+ tr:"Сильная, красивая и успешная женщина разочаровалась в любви. Она перестала верить в большую любовь, но открыла в себе смелость и железный характер. Песня названа чисто русским титулом.",
+ voc:[["deluso","разочарованный"],["il coraggio","смелость"],["un carattere di ferro","железный характер"],["la zarina","царица"]]},
+{id:"muzhchina",cat:"pop",ru:"О Боже, какой мужчина!",by:"Натали",y:"2013",
+ it:"Una donna vede un uomo e perde subito la testa: è così bello e affascinante che lei riesce solo a esclamare la sua meraviglia. E non perde tempo: sogna già di avere dei figli con lui!",
+ keys:["uomo","affascinante","figli"],ti:"Oh Dio, che uomo!",
+ fact:"Natali era famosa negli anni ’90 per «Ветер с моря дул». Con questa canzone è tornata in cima alle classifiche nel 2013 e ha vinto un premio dal nome perfetto: «A volte ritornano».",
+ tr:"Женщина видит мужчину и сразу теряет голову: он такой красивый и обаятельный, что она может только восклицать от восхищения. И времени она не теряет: уже мечтает о детях от него!",
+ voc:[["perdere la testa","потерять голову"],["affascinante","обаятельный"],["esclamare","восклицать"],["i figli","дети"]]},
+{id:"malinka",cat:"pop",ru:"Ягода малинка",by:"Хабиб",y:"2020",
+ it:"Un ragazzo è cotto di una ragazza dolce come un piccolo frutto rosso che cresce d’estate nel bosco. Ritmo veloce e ritornello facilissimo: nel 2021 su TikTok la ballavano tutti.",
+ keys:["frutto","estate","TikTok"],ti:"Bacca di lampone",
+ fact:"Secondo l’autore, la canzone è dedicata a una vera ragazza che girava video su TikTok muovendo la testa a destra e a sinistra. Nel 2021 è stata la canzone più aggiunta alle playlist su Odnoklassniki.",
+ tr:"Парень по уши влюблён в девушку, сладкую, как маленькая красная ягода, которая растёт летом в лесу. Быстрый ритм и очень простой припев: в 2021 году в TikTok под неё танцевали все.",
+ voc:[["il lampone","малина"],["la bacca","ягода"],["essere cotto di","быть по уши влюблённым"],["la playlist","плейлист"]]},
+{id:"hudi",cat:"nuovi",ru:"Худи",by:"Джиган, Artik & Asti, NILETTO",y:"2024",
+ it:"Tre nomi in una sola canzone: un rapper, un duo pop e un cantante dalla voce altissima. Il titolo è un capo d’abbigliamento comodo, con il cappuccio. Su Yandex Music è stata la canzone più ascoltata di tutto il 2025.",
+ keys:["felpa","cappuccio","tre artisti"],ti:"Felpa con cappuccio",
+ fact:"«Худи» viene dall’inglese «hoodie». La canzone è uscita a ottobre 2024 ed è diventata il «brano dell’anno» 2025 su Yandex Music.",
+ tr:"Три имени в одной песне: рэпер, поп-дуэт и певец с очень высоким голосом. Название — удобная вещь из одежды с капюшоном. В «Яндекс Музыке» это была самая прослушиваемая песня всего 2025 года.",
+ voc:[["la felpa","толстовка"],["il cappuccio","капюшон"],["comodo","удобный"],["il capo d’abbigliamento","предмет одежды"]]},
+{id:"nasledstvo",cat:"nuovi",ru:"Наследство",by:"Icegergert & Sky Rae",y:"2025",
+ it:"Due rapper, uno di San Pietroburgo e uno di Kazan’, raccontano che cosa hanno ricevuto «in eredità» dalla strada: regole dure e uno slang tutto loro. Alcune frasi sono diventate meme nei video brevi.",
+ keys:["eredità","strada","regole"],ti:"L’eredità",
+ fact:"Secondo VK Музыка è stata la canzone più ascoltata dell’estate 2025.",
+ tr:"Два рэпера, из Санкт-Петербурга и из Казани, рассказывают, что они получили «в наследство» от улицы: жёсткие правила и свой собственный сленг. Некоторые фразы стали мемами в коротких видео.",
+ voc:[["l’eredità","наследство"],["la strada","улица"],["duro","жёсткий"],["ricevere","получать"]]},
+{id:"kukhni",cat:"nuovi",ru:"Кухни",by:"Бонд с кнопкой",y:"2025",
+ it:"Una band indie di una piccola città della Baschiria canta le cucine dei vecchi condomini sovietici, le chruščëvki, con melodie che ricordano le canzoni popolari. In primavera alcuni pezzi sono diventati virali e in estate la canzone era in cima alle classifiche.",
+ keys:["cucina","condominio","canzone popolare"],ti:"Cucine",
+ fact:"In Russia la cucina è il posto delle chiacchiere importanti, fino a notte fonda. Su Yandex Music la band è stata il «gruppo dell’anno» 2025.",
+ tr:"Инди-группа из маленького города в Башкирии поёт о кухнях в старых советских домах — хрущёвках — с мелодиями, похожими на народные песни. Весной отрывки завирусились, а летом песня была на вершине чартов.",
+ voc:[["la cucina","кухня"],["il condominio","многоквартирный дом"],["la canzone popolare","народная песня"],["la classifica","чарт, хит-парад"]]},
+{id:"shelk",cat:"nuovi",ru:"Шёлк",by:"Ваня Дмитриенко",y:"2025",
+ it:"Un amore intenso e un po’ pericoloso: la persona amata è preziosa e morbida come un tessuto pregiato. Nella canzone piacere e dolore si mescolano, e l’odio si trasforma in amore.",
+ keys:["tessuto","prezioso","morbido"],ti:"Seta",
+ fact:"Con «Шёлк», «Силуэт» e «Настоящая», Vanja Dmitrienko è stato l’artista dell’anno 2025 su Yandex Music.",
+ tr:"Сильная и немного опасная любовь: любимый человек драгоценный и мягкий, как дорогая ткань. В песне удовольствие и боль смешиваются, а ненависть превращается в любовь.",
+ voc:[["la seta","шёлк"],["il tessuto","ткань"],["morbido","мягкий"],["l’odio","ненависть"]]},
+{id:"siluet",cat:"nuovi",ru:"Силуэт",by:"Ваня Дмитриенко & Аня Пересильд",y:"2025",
+ it:"Un duetto romantico: tra un ragazzo e una ragazza nasce l’amore. È la colonna sonora di un nuovo film ispirato ad «Alice nel Paese delle Meraviglie», in cui recita anche lei, un’attrice famosissima.",
+ keys:["duetto","film","Alice"],ti:"Silhouette",
+ fact:"Anna Peresild ha girato perfino un film nello spazio, sulla Stazione Spaziale Internazionale! «Силуэт» è la sua prima canzone sulle piattaforme musicali.",
+ tr:"Романтический дуэт: между парнем и девушкой зарождается любовь. Это саундтрек к новому фильму по мотивам «Алисы в Стране чудес», в котором снимается и она — очень известная актриса.",
+ voc:[["il duetto","дуэт"],["nascere","рождаться"],["la colonna sonora","саундтрек"],["recitare","играть (в кино)"]]},
+{id:"bank",cat:"nuovi",ru:"Банк",by:"Icegergert & Zivert",y:"2025",
+ it:"Un rapper e una popstar si vantano: sono ricchi, fortissimi e insieme formano una squadra imbattibile. La sorpresa? Questa volta anche lei rappa!",
+ keys:["soldi","ricchezza","squadra"],ti:"Banca",
+ fact:"È arrivata all’8º posto nella classifica mondiale di Shazam, e nel 2026 è in testa alle classifiche di Yandex Music e VK Музыка.",
+ tr:"Рэпер и поп-звезда хвастаются: они богатые, очень сильные и вместе — непобедимая команда. Сюрприз? На этот раз она тоже читает рэп!",
+ voc:[["vantarsi","хвастаться"],["ricco","богатый"],["la squadra","команда"],["imbattibile","непобедимый"]]},
+{id:"tonu",cat:"nuovi",ru:"Тону",by:"Hollyflame",y:"2026",
+ it:"Un ragazzo è così innamorato che, quando guarda negli occhi di lei, si sente andare a fondo come in un’acqua profonda. Una canzone su amore, nostalgia e separazione.",
+ keys:["occhi","acqua","nostalgia"],ti:"Sto annegando",
+ fact:"Hollyflame è un cantante bielorusso. «Тону» è uscita a febbraio 2026 ed è diventata la canzone più trasmessa dalle radio russe dell’anno.",
+ tr:"Парень так влюблён, что, когда смотрит ей в глаза, чувствует, будто идёт ко дну, как в глубокой воде. Песня о любви, тоске и расставании.",
+ voc:[["annegare","тонуть"],["andare a fondo","идти ко дну"],["la nostalgia","тоска"],["la separazione","расставание"]]},
+{id:"cheremsha",cat:"nuovi",ru:"Черемша",by:"Gazan",y:"2026",
+ it:"Un animale che non esiste: testa di leone e corpo di coniglio. È nato in finti documentari sull’URSS fatti con l’intelligenza artificiale, e un rapper ne ha fatto una canzone. Il ritornello? Una parola sola!",
+ keys:["leone","coniglio","intelligenza artificiale"],ti:"Aglio orsino",
+ fact:"La vera черемша è una pianta: l’aglio orsino, che in primavera si mangia in insalata. La canzone dura appena 2 minuti e 11 secondi.",
+ tr:"Зверь, которого не существует: голова льва и тело кролика. Он появился в фальшивых документалках про СССР, сделанных искусственным интеллектом, а рэпер сделал из него песню. Припев? Одно-единственное слово!",
+ voc:[["il leone","лев"],["il coniglio","кролик"],["finto","фальшивый"],["l’aglio orsino","черемша"]]}
+];
+const NAMES = {mix:"Tutte",classici:"Classici",novanta:"Anni 90 e 2000",kirkorov:"Kirkorov",pop:"Pop e rap",nuovi:"Hit 2025–26"};
+
+/* ---------- helpers ---------- */
+const TAU = Math.PI * 2;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const byId = id => SONGS.find(s => s.id === id);
+const pool = c => c === "mix" ? SONGS : SONGS.filter(s => s.cat === c);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleeve = $("#sleeve"), deck = $("#deck"), live = $("#live");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let store = {};
+try { store = JSON.parse(localStorage.getItem("chehit-v1") || "{}") || {}; } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem("chehit-v1", JSON.stringify(store)); } catch (e) {} };
+
+/* ---------- il giradischi 3D ---------- */
+const fx = (() => {
+  const vlab = $("#vlab");
+  let R = null;
+  try { if (window.THREE) R = new THREE.WebGLRenderer({ canvas: $("#gl"), antialias: true, alpha: true }); } catch (e) { R = null; }
+  if (!R) {
+    deck.classList.add("nogl");
+    const flat = (t, play) => { vlab.textContent = t; deck.classList.toggle("play", play); };
+    return { round: () => flat("?", true), reveal: s => flat(s.ru, false), end: (a, b) => flat(a + "/" + b, false) };
+  }
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  R.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(-2.5, 5, 3); scene.add(key);
+  const rim = new THREE.PointLight(0xff4a78, 1.5, 10); rim.position.set(2.6, 1.8, -1.8); scene.add(rim);
+  const warm = new THREE.PointLight(0xffc35a, 0.9, 10); warm.position.set(-2.4, 1.6, 2.4); scene.add(warm);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xdedbd6, metalness: 0.35, roughness: 0.35 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2c2c2e, metalness: 0.3, roughness: 0.45 });
+  const shade = new THREE.MeshBasicMaterial({ color: 0x2a0a12, transparent: true, opacity: 0.22 });
+  const flatDisc = (r, x, z) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), shade); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.1, z); scene.add(m); };
+  flatDisc(1.14, 0.08, 0.1); flatDisc(0.2, 1.36, -0.88);
+
+  function grooves() {
+    const c = document.createElement("canvas"); c.width = c.height = 1024;
+    const g = c.getContext("2d");
+    g.fillStyle = "#0c0c0d"; g.beginPath(); g.arc(512, 512, 512, 0, TAU); g.fill();
+    let s = 7;
+    const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    g.lineWidth = 1.3;
+    for (let r = 240; r < 506; r += 2.4) { const v = 14 + Math.floor(rnd() * 14); g.strokeStyle = `rgb(${v},${v},${v + 1})`; g.beginPath(); g.arc(512, 512, r, 0, TAU); g.stroke(); }
+    for (const r of [296, 350, 404, 458]) {
+      g.lineWidth = 5; g.strokeStyle = "#2b2b2e"; g.beginPath(); g.arc(512, 512, r, 0, TAU); g.stroke();
+      g.lineWidth = 2; g.strokeStyle = "#050505"; g.beginPath(); g.arc(512, 512, r + 3.5, 0, TAU); g.stroke();
+    }
+    g.lineWidth = 8; g.strokeStyle = "#232325"; g.beginPath(); g.arc(512, 512, 507, 0, TAU); g.stroke();
+    return c;
+  }
+  function sheenTex() {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d");
+    for (const a0 of [-2.25, 0.9]) {
+      for (let k = -14; k <= 14; k++) {
+        const a = a0 + k * 0.03, al = 0.5 * Math.exp(-((k / 6) ** 2));
+        const gr = g.createRadialGradient(256, 256, 118, 256, 256, 254);
+        gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.25, `rgba(255,255,255,${al})`); gr.addColorStop(1, `rgba(255,255,255,${al * 0.35})`);
+        g.fillStyle = gr; g.beginPath(); g.moveTo(256, 256); g.arc(256, 256, 254, a, a + 0.031); g.closePath(); g.fill();
+      }
+    }
+    g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(256, 256, 118, 0, TAU); g.fill();
+    return new THREE.CanvasTexture(c);
+  }
+
+  const strobe = document.createElement("canvas"); strobe.width = 1024; strobe.height = 64;
+  const sg = strobe.getContext("2d"); sg.fillStyle = "#cfcdc9"; sg.fillRect(0, 0, 1024, 64); sg.fillStyle = "#5b5752";
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 128; i++) { sg.beginPath(); sg.arc(i * 8 + 4 + (r % 2) * 4, 14 + r * 18, 2.3, 0, TAU); sg.fill(); }
+  const platter = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 0.08, 96), [new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(strobe), metalness: 0.3, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.95 }), metal]);
+  platter.position.y = -0.055;
+  const groove = grooves();
+  const lc = document.createElement("canvas"); lc.width = lc.height = 1024;
+  const lg = lc.getContext("2d");
+  const ltex = new THREE.CanvasTexture(lc); ltex.anisotropy = R.capabilities.getMaxAnisotropy();
+  const vin = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.42, metalness: 0.1 });
+  const rec = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.026, 128), [vin, new THREE.MeshStandardMaterial({ map: ltex, roughness: 0.42, metalness: 0.06 }), vin]);
+  const spin = new THREE.Group(); spin.add(platter); spin.add(rec); scene.add(spin);
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.07, 16), metal); pin.position.y = 0.03; scene.add(pin);
+  const sheen = new THREE.Mesh(new THREE.CircleGeometry(0.995, 96), new THREE.MeshBasicMaterial({ map: sheenTex(), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sheen.rotation.x = -Math.PI / 2; sheen.position.y = 0.0145; scene.add(sheen);
+
+  const arm = new THREE.Group(); arm.position.set(1.3, 0, -0.95); scene.add(arm);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.1, 40), metal); base.position.y = -0.03; arm.add(base);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.18, 20), metal); post.position.y = 0.08; arm.add(post);
+  const swing = new THREE.Group(); swing.position.y = 0.16; arm.add(swing);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 1.46, 14), metal); tube.rotation.x = Math.PI / 2; tube.position.z = 0.65; swing.add(tube);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.09, 0.03), metal); neck.position.set(0, -0.05, 1.36); swing.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 0.21), dark); head.position.set(0, -0.1, 1.42); swing.add(head);
+  const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.15, 28), dark); weight.rotation.x = Math.PI / 2; weight.position.z = -0.17; swing.add(weight);
+
+  let mode = { k: "q" }, spinW = 0, spinGoal = 0, stopAt = null, decel = 0, scratch = 0, after = null, armA = 0.16, armGoal = 0.16, raf = 0, last = 0;
+  const conf = [];
+
+  /* the title sits above the spindle hole, wrapped to fit the round label */
+  function title(g, text) {
+    const R = 216, sizes = [64, 56, 50, 44, 38, 33, 29, 25];
+    /* words, plus a break allowed right after a hyphen (Районы-|кварталы) */
+    const words = [];
+    for (const w of text.split(" ")) w.replace(/-/g, "-\n").split("\n").forEach((p, i) => words.push({ t: p, glue: i > 0 }));
+    for (const sz of sizes) {
+      g.font = `800 ${sz}px Unbounded, sans-serif`;
+      const ls = []; let cur = "";
+      for (const w of words) { const t = cur ? cur + (w.glue ? "" : " ") + w.t : w.t; if (cur && g.measureText(t).width > 340) { ls.push(cur); cur = w.t; } else cur = t; }
+      ls.push(cur);
+      const lh = sz * 1.08, ys = ls.map((_, i) => -28 - sz / 2 - (ls.length - 1 - i) * lh);
+      const fits = ls.every((l, i) => { const e = Math.abs(ys[i]) + sz * 0.42; return e < R && g.measureText(l).width <= 2 * Math.sqrt(R * R - e * e); });
+      if (fits || sz === sizes[sizes.length - 1]) { ls.forEach((l, i) => g.fillText(l, 0, ys[i])); return; }
+    }
+  }
+  function fitText(g, text, weight, size, min, maxW, y) {
+    do { g.font = `${weight} ${size}px Onest, sans-serif`; size -= 1; } while (size >= min && g.measureText(text).width > maxW);
+    g.fillText(text, 0, y);
+  }
+  function paint() {
+    const g = lg, C = 512, L = 232;
+    g.clearRect(0, 0, 1024, 1024); g.drawImage(groove, 0, 0);
+    const gr = g.createRadialGradient(C - 60, C - 70, 20, C, C, L);
+    gr.addColorStop(0, "#ffe39a"); gr.addColorStop(1, "#f2a91f");
+    g.fillStyle = gr; g.beginPath(); g.arc(C, C, L, 0, TAU); g.fill();
+    g.lineWidth = 2; g.strokeStyle = "rgba(90,40,0,.3)"; g.beginPath(); g.arc(C, C, L - 12, 0, TAU); g.stroke();
+    g.save(); g.translate(C, C); g.rotate(-Math.PI / 2);
+    g.fillStyle = "#2b1306"; g.textAlign = "center"; g.textBaseline = "middle";
+    if (mode.k === "q") {
+      g.font = "800 180px Unbounded, sans-serif"; g.fillText("?", 0, -92);
+      g.font = "700 28px Onest, sans-serif"; g.fillText("LATO A", 0, 66);
+      g.font = "600 24px Onest, sans-serif"; g.fillText("45 giri", 0, 104);
+    } else if (mode.k === "a") {
+      title(g, mode.s.ru);
+      fitText(g, mode.s.by, 600, 30, 16, 350, 64);
+      g.font = "700 24px Onest, sans-serif"; g.fillText(mode.s.y, 0, 106);
+    } else {
+      g.font = "800 128px Unbounded, sans-serif"; g.fillText(String(mode.a), 0, -84);
+      g.font = "600 30px Onest, sans-serif"; g.fillText("punti su " + mode.b, 0, 66);
+    }
+    g.restore();
+    g.fillStyle = "#0b0b0b"; g.beginPath(); g.arc(C, C, 11, 0, TAU); g.fill();
+    ltex.needsUpdate = true; kick();
+  }
+  function fitCam() {
+    const W = deck.clientWidth, H = deck.clientHeight; if (!W || !H) return;
+    R.setSize(W, H, false); cam.aspect = W / H;
+    const t = Math.tan(cam.fov * Math.PI / 360), band = cam.aspect > 1.7, tilt = 0.5;
+    const vis = band ? 2.95 / cam.aspect : Math.max(2.55, 2.95 / cam.aspect);
+    const d = vis / (2 * t), cx = band ? 0.12 : 0.22;
+    cam.position.set(cx, d * Math.cos(tilt), d * Math.sin(tilt));
+    cam.lookAt(cx, 0, 0); cam.updateProjectionMatrix(); kick();
+  }
+  function burst() {
+    if (reduce.matches) return;
+    if (!conf.length) {
+      const geo = new THREE.PlaneGeometry(0.055, 0.09), cols = [0xf7b733, 0xffffff, 0xff7aa2, 0xffe08a, 0xc2184b];
+      for (let i = 0; i < 110; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cols[i % 5], side: THREE.DoubleSide, transparent: true })); m.visible = false; scene.add(m); conf.push({ m, v: new THREE.Vector3(), w: new THREE.Vector3(), life: 0 }); }
+    }
+    for (const p of conf) {
+      const a = Math.random() * TAU, sp = 0.7 + Math.random() * 2.3;
+      p.m.position.set(Math.cos(a) * 0.25, 0.12, Math.sin(a) * 0.25);
+      p.v.set(Math.cos(a) * sp, 2.2 + Math.random() * 2.8, Math.sin(a) * sp);
+      p.w.set(Math.random() * 14 - 7, Math.random() * 14 - 7, Math.random() * 14 - 7);
+      p.life = 1.3 + Math.random() * 0.9; p.m.visible = true;
+    }
+    kick();
+  }
+  function stop() {
+    const c = spin.rotation.y;
+    if (reduce.matches || spinW < 0.4) { spin.rotation.y = Math.round(c / TAU) * TAU; spinW = spinGoal = 0; stopAt = null; kick(); return; }
+    let t = Math.floor(c / TAU) * TAU; if (c - t < 1.4) t -= TAU;
+    stopAt = t; decel = spinW * spinW / (2 * (c - t)); spinGoal = 0; kick();
+  }
+  function loop(now) {
+    raf = 0;
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    let busy = false;
+    if (scratch > 0) {
+      scratch -= dt; spin.rotation.y += Math.sin(scratch * 42) * 6 * dt; busy = true;
+      if (scratch <= 0 && after) { const f = after; after = null; f(); }
+    } else if (stopAt !== null) {
+      /* constant deceleration, driven by the distance left so it lands exactly upright */
+      const rem = Math.max(0, spin.rotation.y - stopAt), step = Math.min(rem, Math.sqrt(2 * decel * rem) * dt);
+      spin.rotation.y -= step; if (dt) spinW = step / dt;
+      if (rem - step < 1e-3) { spin.rotation.y = stopAt; stopAt = null; spinW = 0; } else busy = true;
+    } else {
+      spinW += (spinGoal - spinW) * Math.min(1, dt * 2.2);
+      if (Math.abs(spinW) > 0.002) { spin.rotation.y -= spinW * dt; busy = true; }
+    }
+    const da = armGoal - armA;
+    if (Math.abs(da) > 0.0015) { armA += da * Math.min(1, dt * 3.5); busy = true; } else armA = armGoal;
+    swing.rotation.y = armA;
+    for (const p of conf) {
+      if (p.life <= 0) continue;
+      p.life -= dt; p.v.y -= 6.5 * dt; p.m.position.addScaledVector(p.v, dt);
+      p.m.rotation.x += p.w.x * dt; p.m.rotation.y += p.w.y * dt; p.m.rotation.z += p.w.z * dt;
+      p.m.material.opacity = Math.max(0, Math.min(1, p.life * 2));
+      if (p.life <= 0) p.m.visible = false;
+      busy = true;
+    }
+    R.render(scene, cam);
+    if (busy) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function settleArm() { if (reduce.matches) armA = armGoal; }
+
+  const ro = new ResizeObserver(fitCam); ro.observe(deck);
+  if (document.fonts) Promise.all([document.fonts.load("800 60px Unbounded", "Зайка ?"), document.fonts.load("600 24px Onest", "Лато A"), document.fonts.load("700 24px Onest", "LATO 1982")]).then(paint, () => {});
+
+  return {
+    round() { mode = { k: "q" }; stopAt = null; scratch = 0; after = null; spinGoal = reduce.matches ? 0 : 4.71; armGoal = -0.42; settleArm(); deck.classList.add("play"); paint(); },
+    reveal(s, ok) {
+      mode = { k: "a", s }; armGoal = 0.16; settleArm(); deck.classList.remove("play"); paint();
+      if (ok === false && !reduce.matches && spinW > 0.4) { scratch = 0.34; after = stop; } else stop();
+      if (ok === true) burst();
+    },
+    end(a, b) { mode = { k: "e", a, b }; armGoal = 0.16; settleArm(); deck.classList.remove("play"); paint(); stop(); if (a / b >= 0.6) burst(); }
+  };
+})();
+
+/* ---------- suoni ---------- */
+let ac = null;
+function actx() {
+  if (store.mute) return null;
+  try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); } if (ac.state === "suspended") ac.resume(); return ac; } catch (e) { return null; }
+}
+function tone(a, f, t, d, type, g) {
+  const o = a.createOscillator(), v = a.createGain(), t0 = a.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  o.connect(v); v.connect(a.destination); o.start(t0); o.stop(t0 + d + 0.05);
+  return o;
+}
+function noise(a, t, d, f0, f1, g) {
+  const len = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), bp = a.createBiquadFilter(), v = a.createGain(), t0 = a.currentTime + t;
+  src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.6;
+  bp.frequency.setValueAtTime(f0, t0); bp.frequency.exponentialRampToValueAtTime(f1, t0 + d);
+  v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  src.connect(bp); bp.connect(v); v.connect(a.destination); src.start(t0); src.stop(t0 + d + 0.02);
+}
+function sfx(k) {
+  const a = actx(); if (!a) return;
+  try {
+    if (k === "ok") [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, f, i * 0.085, 0.32, "triangle", 0.14));
+    else if (k === "no") { noise(a, 0, 0.14, 2400, 500, 0.3); noise(a, 0.15, 0.16, 500, 2600, 0.26); const o = tone(a, 196, 0.3, 0.45, "sawtooth", 0.05); o.frequency.exponentialRampToValueAtTime(98, a.currentTime + 0.75); }
+    else if (k === "drop") noise(a, 0, 0.09, 3000, 1200, 0.12);
+    else if (k === "hint") tone(a, 880, 0, 0.12, "sine", 0.08);
+    else if (k === "end") [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, f, i * 0.11, 0.5, "triangle", 0.12));
+  } catch (e) {}
+}
+
+/* ---------- gioco ---------- */
+let S = null;
+const cur = () => byId(S.deck[S.i]);
+const worth = () => Math.max(1, 3 - (S.h.k ? 1 : 0) - (S.h.t ? 1 : 0));
+const pl = (n, one, many) => n === 1 ? one : many;
+
+function makeOpts(id) {
+  const s = byId(id);
+  const same = shuffle(SONGS.filter(x => x.cat === s.cat && x.id !== id).map(x => x.id));
+  const rest = shuffle(SONGS.filter(x => x.cat !== s.cat).map(x => x.id));
+  const pick = same.slice(0, 3);
+  while (pick.length < 3) pick.push(rest.shift());
+  return shuffle([id, ...pick]);
+}
+function newGame(cat) {
+  const ids = shuffle(pool(cat).map(s => s.id)).slice(0, 10);
+  S = { cat, mode: store.mode === "voce" ? "voce" : "scelta", deck: ids, i: 0, score: 0, h: { k: false, t: false }, peek: false, done: null, hist: [], opts: makeOpts(ids[0]), over: false, rec: false };
+  store.cat = cat; save();
+  render(); fx.round();
+}
+function settle(ok, pick) {
+  if (S.done || S.over) return;
+  const s = cur(), pts = ok ? worth() : 0;
+  S.done = { ok, pick: pick || null, pts }; S.score += pts; S.hist.push({ id: s.id, ok, pts });
+  render();
+  live.textContent = ok ? `Giusto! Più ${pts} ${pl(pts, "punto", "punti")}.` : `Peccato! Era ${s.ru}, ${s.by}.`;
+  sfx(ok ? "ok" : "no"); fx.reveal(s, ok); showRes();
+}
+function peek() {
+  if (S.peek || S.done) return;
+  S.peek = true; render(); fx.reveal(cur(), null); showRes();
+}
+function next() {
+  if (!S.done) return;
+  if (S.i + 1 >= S.deck.length) {
+    const max = S.deck.length * 3;
+    store.best = store.best || {};
+    const b = store.best[S.cat];
+    if (!b || S.score > b.s) { store.best[S.cat] = { s: S.score, of: max }; S.rec = !!b || S.score > 0; }
+    save(); S.over = true; render(); fx.end(S.score, max); sfx("end"); toTop(); return;
+  }
+  S.i++; S.h = { k: false, t: false }; S.peek = false; S.done = null; S.opts = makeOpts(S.deck[S.i]);
+  render(); fx.round(); sfx("drop"); toTop();
+}
+function showRes() {
+  const f = $("#nextb") || $('#res [data-act="yes"]');
+  if (f) f.focus({ preventScroll: true });
+  const r = $("#res"); if (!r) return;
+  const top = r.getBoundingClientRect().top;
+  if (top > innerHeight * 0.7) window.scrollBy({ top: top - innerHeight * 0.35, behavior: reduce.matches ? "auto" : "smooth" });
+}
+function toTop() {
+  /* back to the deck and the new story; an instant scroll also cancels a smooth one still running from showRes */
+  const t = $(".board").getBoundingClientRect().top + scrollY;
+  window.scrollTo({ top: Math.min(scrollY, t), behavior: scrollY > t + 1 && !reduce.matches ? "smooth" : "auto" });
+  sleeve.focus({ preventScroll: true });
+}
+
+/* ---------- disegno ---------- */
+function roundView() {
+  const s = cur(), w = worth(), d = S.done, shown = !!(d || S.peek);
+  const dots = S.deck.map((id, k) => `<li class="${k < S.hist.length ? (S.hist[k].ok ? "ok" : "no") : k === S.i ? "cur" : ""}"></li>`).join("");
+  let h = `<div class="hud"><span>Canzone <b>${S.i + 1}</b> di ${S.deck.length}</span><span class="tag">${esc(NAMES[s.cat])}</span><span class="pts">${S.score}<small>${pl(S.score, "punto", "punti")}</small></span></div>
+  <ol class="dots" aria-hidden="true">${dots}</ol>
+  <p class="k">La canzone, raccontata in italiano</p>
+  <p class="story">${esc(s.it)}</p>
+  <div class="hints">
+    <button type="button" class="hint" data-act="hk" ${S.h.k || shown ? "disabled" : ""}>Parole chiave<i>−1</i></button>
+    <button type="button" class="hint" data-act="ht" ${S.h.t || shown ? "disabled" : ""}>Titolo tradotto<i>−1</i></button>
+    ${shown ? "" : `<span class="worth">Vale <b>${w}</b> ${pl(w, "punto", "punti")}</span>`}
+  </div>
+  <div class="hout">${S.h.k ? `<div class="chips">${s.keys.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}${S.h.t ? `<p class="tt">Titolo tradotto: <b>«${esc(s.ti)}»</b></p>` : ""}</div>`;
+  if (S.mode === "scelta") {
+    h += `<h2 class="q">Qual è la canzone?</h2><div class="choices">${S.opts.map((id, k) => {
+      const o = byId(id), c = d ? (id === s.id ? "ok" : id === d.pick ? "no" : "dim") : "";
+      return `<button type="button" class="ch ${c}" data-pick="${esc(id)}" ${d ? "disabled" : ""}><span class="n">${k + 1}</span><b lang="ru">${esc(o.ru)}</b><small lang="ru">${esc(o.by)}</small></button>`;
+    }).join("")}</div>${d ? "" : `<p class="keys">Tasti 1–4 per rispondere, Invio per andare avanti.</p>`}`;
+  } else if (!shown) {
+    h += `<h2 class="q">Dilla ad alta voce!</h2><p class="sub">Pensa al titolo russo e all’artista, poi controlla.</p><div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="peek">Mostra la risposta</button></div>`;
+  }
+  return shown ? h + resView(s) : h;
+}
+function resView(s) {
+  const d = S.done, last = S.i + 1 >= S.deck.length;
+  const q = encodeURIComponent(s.by.split(/,|&| feat\./)[0].trim() + " " + s.ru);
+  const verdict = !d ? `<p class="verdict">Ecco la risposta</p>` : d.ok ? `<p class="verdict good">Giusto! +${d.pts}</p>` : `<p class="verdict bad">Peccato! Era questa:</p>`;
+  const nextBtn = d ? `<button type="button" class="btn gold" id="nextb" data-act="next">${last ? "Vedi il risultato" : "Avanti"}<kbd>Invio</kbd></button>` : "";
+  const self = d ? "" : `<div class="row"><button type="button" class="btn gold" data-act="yes">L’ho indovinata! +${worth()}</button><button type="button" class="btn ghost" data-act="no">Non l’ho indovinata</button></div>`;
+  return `<div class="res" id="res">
+    <div class="vrow">${verdict}${nextBtn}</div>
+    <div class="ans"><span class="t" lang="ru">${esc(s.ru)}</span><span class="a"><span lang="ru">${esc(s.by)}</span>, ${esc(s.y)}</span></div>
+    ${self}
+    <p class="ti">In italiano: <b>«${esc(s.ti)}»</b></p>
+    <p class="fact"><b>Lo sapevi?</b>${esc(s.fact)}</p>
+    <div><p class="k2">Parole utili</p><div class="voc">${s.voc.map(([a, b]) => `<span>${esc(a)} <i lang="ru">— ${esc(b)}</i></span>`).join("")}</div></div>
+    <details><summary>Перевод на русский</summary><p lang="ru">${esc(s.tr)}</p></details>
+    <div class="links">Ascolta:<a href="https://music.yandex.ru/search?text=${q}" target="_blank" rel="noopener">Яндекс Музыка</a><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube</a></div>
+  </div>`;
+}
+function endView() {
+  const max = S.deck.length * 3, p = S.score / max, b = (store.best || {})[S.cat];
+  const rate = p >= 0.85 ? "Sei una vera star della musica russa!" : p >= 0.6 ? "Bravissima! Le hit russe non hanno segreti per te." : p >= 0.35 ? "Non male! Ancora qualche ascolto e sarai imbattibile." : "Coraggio! Ascolta le canzoni dai link e riprova.";
+  const list = S.hist.map(x => { const s = byId(x.id); return `<li class="${x.ok ? "ok" : "no"}"><span class="m">${x.ok ? "✓" : "✗"}</span><span><b lang="ru">${esc(s.ru)}</b> <small lang="ru">${esc(s.by)}</small></span><em>+${x.pts}</em></li>`; }).join("");
+  return `<p class="k top0">Fine del concerto!</p>
+    <p class="big">${S.score}<span>/${max}</span></p>
+    <p class="rate">${rate}</p>
+    <p class="best">${S.rec ? "Nuovo record" : "Record"} nella categoria «${esc(NAMES[S.cat])}»: ${b ? b.s : S.score}/${b ? b.of : max}</p>
+    <ol class="list">${list}</ol>
+    <div class="row"><button type="button" class="btn gold" data-act="again">Gioca ancora</button></div>`;
+}
+function syncTools() {
+  document.querySelectorAll("#cats button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === S.cat)));
+  document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === S.mode)));
+  $("#snd").setAttribute("aria-pressed", String(!store.mute));
+}
+function render() {
+  syncTools();
+  sleeve.innerHTML = S.over ? endView() : roundView();
+}
+
+/* ---------- eventi ---------- */
+document.querySelectorAll("#cats button").forEach(b => { b.querySelector("span").textContent = pool(b.dataset.c).length; });
+$("#cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; newGame(b.dataset.c); sfx("drop"); });
+$("#mode").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  store.mode = b.dataset.m; save(); S.mode = store.mode;
+  if (!S.done) S.peek = false;
+  render(); if (!S.done && !S.over) fx.round();
+});
+$("#snd").addEventListener("click", () => { store.mute = !store.mute; save(); syncTools(); sfx("hint"); });
+sleeve.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.pick) { const ok = b.dataset.pick === cur().id; settle(ok, b.dataset.pick); return; }
+  const a = b.dataset.act;
+  if (a === "hk" || a === "ht") {
+    S.h[a[1]] = true; render(); sfx("hint");
+    const f = sleeve.querySelector(".hint:not(:disabled)") || sleeve.querySelector(".ch") || sleeve.querySelector('[data-act="peek"]');
+    if (f) f.focus({ preventScroll: true });
+  }
+  else if (a === "peek") peek();
+  else if (a === "yes" || a === "no") settle(a === "yes");
+  else if (a === "next") next();
+  else if (a === "again") { newGame(S.cat); sfx("drop"); }
+});
+document.addEventListener("keydown", e => {
+  if (!S || e.altKey || e.ctrlKey || e.metaKey) return;
+  const onCtl = e.target.closest && e.target.closest("button,a,summary,input,textarea,select");
+  if (/^[1-4]$/.test(e.key) && S.mode === "scelta" && !S.done && !S.over) { const id = S.opts[Number(e.key) - 1]; if (id) { e.preventDefault(); settle(id === cur().id, id); } return; }
+  if (e.key !== "Enter" || onCtl) return;
+  if (S.over) { newGame(S.cat); sfx("drop"); }
+  else if (S.done) next();
+  else if (S.mode === "voce") peek();
+});
+
+/* ---------- avvio ---------- */
+window.claude?.hot?.snapshot?.(() => S);
+function boot(d) {
+  const ok = d && Array.isArray(d.deck) && d.deck.length && d.deck.every(byId) && Array.isArray(d.opts) && d.opts.every(byId) && d.h && Array.isArray(d.hist);
+  if (!ok) { newGame(NAMES[store.cat] ? store.cat : "mix"); return; }
+  S = d; render();
+  if (S.over) fx.end(S.score, S.deck.length * 3);
+  else if (S.done || S.peek) fx.reveal(cur(), null);
+  else fx.round();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
